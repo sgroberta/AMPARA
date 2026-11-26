@@ -1,0 +1,14 @@
+# PostgreSQL para desenvolvimento local: docker compose up -d
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ampara
+    ports:
+      - "5432:5432"
+    volumes:
+      - ampara-db:/var/lib/postgresql/data
+
+volumes:
+  ampara-db:

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Ampara – Curadoria de estatísticas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="index.html" aria-label="Ampara – página inicial">
+        <svg class="logo-icon" viewBox="0 0 64 56" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M32 6c-7 8-9 18-4 28 3 5 6 8 4 14-2-6 1-9 4-14 5-10 3-20-4-28Z" fill="currentColor" fill-opacity=".35"/>
+          <path d="M30 40C20 38 10 30 8 18c8 0 16 4 20 12"/>
+          <path d="M34 40c10-2 20-10 22-22-8 0-16 4-20 12"/>
+          <path d="M26 46C14 48 4 42 2 34c8-2 16 0 22 6"/>
+          <path d="M38 46c12 2 22-4 24-12-8-2-16 0-22 6"/>
+          <path d="M26 50c4 2 8 3 12 0"/>
+        </svg>
+        <span class="logo-text">AMPARA</span>
+      </a>
+      <p class="admin-titulo">Curadoria de estatísticas</p>
+      <a class="admin-ver" href="estatistica.html" target="_blank" rel="noopener">Ver página pública</a>
+    </div>
+  </header>
+
+  <main class="admin">
+
+    <!-- ===== Entrada ===== -->
+    <section id="entrada" class="painel painel-entrada" aria-labelledby="t-entrada">
+      <h1 id="t-entrada">Área do Admin</h1>
+      <form id="form-entrada" autocomplete="off">
+        <div class="campo">
+          <label for="token">Token de acesso</label>
+          <input id="token" type="password" class="controle" required autocomplete="off" spellcheck="false">
+        </div>
+        <button type="submit" class="botao">Entrar</button>
+        <p id="msg-entrada" class="msg" role="alert"></p>
+      </form>
+    </section>
+
+    <!-- ===== Curadoria ===== -->
+    <div id="area" hidden>
+      <div class="admin-grade">
+
+        <section class="painel" aria-labelledby="t-form">
+          <h2 id="t-form">Novo dado</h2>
+          <form id="form-dado" novalidate>
+            <div class="campo">
+              <label for="tipo">Onde o dado aparece</label>
+              <select id="tipo" class="controle">
+                <option value="grafico">Gráfico de barras</option>
+                <option value="destaque">Destaque numérico</option>
+              </select>
+              <p id="ajuda-tipo" class="ajuda"></p>
+            </div>
+
+            <div class="campo">
+              <label for="rotulo">Rótulo</label>
+              <input id="rotulo" class="controle" maxlength="200" required>
+            </div>
+
+            <div class="linha">
+              <div class="campo">
+                <label for="valor">Valor</label>
+                <input id="valor" class="controle" type="number" step="0.01" min="0" required>
+              </div>
+              <div class="campo">
+                <label for="unidade">Unidade <span class="opcional">(opcional)</span></label>
+                <input id="unidade" class="controle" maxlength="10" placeholder="%">
+              </div>
+            </div>
+
+            <div class="linha">
+              <div class="campo">
+                <label for="ano">Ano do dado <span class="opcional">(opcional)</span></label>
+                <input id="ano" class="controle" type="number" min="1900" max="2100">
+              </div>
+              <div class="campo">
+                <label for="ordem">Posição</label>
+                <input id="ordem" class="controle" type="number" min="0" value="0">
+              </div>
+            </div>
+
+            <div class="campo">
+              <label for="fonte">Fonte</label>
+              <textarea id="fonte" class="controle" rows="3" maxlength="500" required placeholder="Instituição, título e ano da pesquisa"></textarea>
+            </div>
+
+            <label class="marcar">
+              <input id="publicado" type="checkbox">
+              <span>Publicar na página (desmarcado = rascunho)</span>
+            </label>
+
+            <div class="acoes">
+              <button type="submit" id="btn-salvar" class="botao">Salvar dado</button>
+              <button type="button" id="btn-cancelar" class="botao botao-claro" hidden>Cancelar edição</button>
+            </div>
+            <p id="msg-form" class="msg" role="alert"></p>
+          </form>
+        </section>
+
+        <section class="painel" aria-labelledby="t-lista">
+          <div class="lista-topo">
+            <h2 id="t-lista">Dados cadastrados</h2>
+            <button type="button" id="btn-sair" class="botao botao-claro">Sair</button>
+          </div>
+          <p id="msg-lista" class="msg" role="status"></p>
+          <div class="tabela-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Situação</th>
+                  <th scope="col">Local</th>
+                  <th scope="col">Rótulo</th>
+                  <th scope="col">Valor</th>
+                  <th scope="col">Fonte</th>
+                  <th scope="col"><span class="sr-only">Ações</span></th>
+                </tr>
+              </thead>
+              <tbody id="linhas"></tbody>
+            </table>
+          </div>
+          <p id="vazio" class="ajuda" hidden>Nenhum dado cadastrado ainda. Enquanto nada estiver publicado, a página mostra o gráfico de exemplo.</p>
+        </section>
+
+      </div>
+    </div>
+
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>

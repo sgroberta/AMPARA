@@ -1,0 +1,121 @@
+/* AMPARA – painel do Admin (complementa style.css) */
+
+.admin-titulo {
+  margin: 0;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+
+.admin-ver {
+  margin-left: auto;
+  font-weight: 600;
+  color: var(--purple);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.admin {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 5rem;
+}
+
+.admin-grade {
+  display: grid;
+  grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.painel {
+  padding: 1.6rem 1.8rem 1.8rem;
+  border: 1px solid var(--lilac-soft);
+  border-radius: 28px;
+}
+
+.painel h1,
+.painel h2 {
+  margin: 0 0 1.1rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.painel-entrada { max-width: 26rem; margin: 3rem auto 0; }
+
+.campo { display: flex; flex-direction: column; gap: .3rem; margin-bottom: 1rem; }
+.campo label { font-weight: 600; font-size: .92rem; color: var(--ink); }
+.opcional { font-weight: 400; color: #6d6678; }
+
+.linha { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+.controle {
+  width: 100%;
+  padding: .6rem .9rem;
+  font: inherit;
+  color: var(--ink);
+  background: rgba(255, 255, 255, .45);
+  border: 1px solid var(--lilac-soft);
+  border-radius: 14px;
+}
+textarea.controle { resize: vertical; min-height: 4.5rem; }
+.controle:focus-visible { outline: 3px solid var(--purple); outline-offset: 1px; }
+
+.ajuda { margin: .1rem 0 0; font-size: .85rem; line-height: 1.45; color: #5a5167; }
+
+.marcar { display: flex; gap: .6rem; align-items: center; margin: .4rem 0 1.2rem; font-size: .95rem; }
+.marcar input { width: 1.15rem; height: 1.15rem; accent-color: var(--purple); }
+
+.acoes { display: flex; flex-wrap: wrap; gap: .6rem; }
+
+.botao {
+  padding: .6rem 1.3rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--white);
+  background: var(--purple);
+  border: 2px solid var(--purple);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.botao:hover { background: #5d4676; border-color: #5d4676; }
+.botao:disabled { opacity: .6; cursor: progress; }
+.botao-claro { color: var(--purple); background: transparent; }
+.botao-claro:hover { color: var(--white); }
+.botao-mini { padding: .25rem .8rem; font-size: .85rem; }
+.botao-perigo { color: #8a1f3d; border-color: #8a1f3d; background: transparent; }
+.botao-perigo:hover { color: var(--white); background: #8a1f3d; border-color: #8a1f3d; }
+
+.msg { min-height: 1.4rem; margin: .8rem 0 0; font-size: .92rem; color: var(--ink); }
+.msg.erro { color: #8a1f3d; font-weight: 600; }
+
+.lista-topo { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.lista-topo h2 { margin-bottom: .4rem; }
+
+.tabela-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+th, td { padding: .6rem .6rem; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(143, 119, 196, .35); }
+th { font-weight: 600; color: var(--ink); white-space: nowrap; }
+td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.fonte { max-width: 16rem; color: #5a5167; }
+td.botoes { white-space: nowrap; display: flex; gap: .4rem; border-bottom: 0; }
+tr.em-edicao td { background: rgba(167, 139, 192, .22); }
+
+.selo {
+  display: inline-block;
+  padding: .1rem .7rem;
+  font-size: .8rem;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1.5px solid var(--purple);
+}
+.selo-publicado { color: var(--white); background: var(--purple); }
+.selo-rascunho { color: var(--purple); }
+
+@media (max-width: 900px) {
+  .admin-grade { grid-template-columns: minmax(0, 1fr); }
+  .admin-ver { margin-left: 0; }
+}
