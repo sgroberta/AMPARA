@@ -9,11 +9,10 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { logger: ['error', 'warn', 'log'] });
   configurarApp(app);
 
-  // Na Vercel o front (pasta public/) é servido pela CDN e o express.static é ignorado.
-  // Localmente (npm run start:dev) o próprio Nest entrega o site.
-  if (!process.env.VERCEL) {
-    app.useStaticAssets(join(process.cwd(), 'public'), { index: 'index.html', dotfiles: 'ignore' });
-  }
+    // O próprio Nest entrega o site (pasta public/), aqui e na Vercel: no deploy, a Vercel não
+  // estava servindo a public/ pela CDN e as páginas davam 404. O caminho parte deste arquivo
+  // (src/ ou dist/) pra funcionar igual nos dois lugares.
+  app.useStaticAssets(join(__dirname, '..', 'public'), { index: 'index.html', dotfiles: 'ignore' });
 
   const porta = Number(process.env.PORT) || 3000;
   await app.listen(porta);
