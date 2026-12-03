@@ -168,6 +168,163 @@
     executar(() => api("DELETE", "/estatisticas/" + i.id), "Dado excluído.");
   }
 
+  // ---------- gerenciamento de denúncias
+  const STATUS_LABEL = {
+    recebida: "Recebida",
+    em_analise: "Em análise",
+    encaminhada: "Encaminhada",
+    concluida: "Concluída",
+  };
+  let denuncias = [];
+  let denunciaSelecionada = null;
+
+  function dataBR(valor) {
+    if (!valor) return "Não informado";
+    const partes = String(valor).slice(0, 10).split("-");
+    return partes.length === 3 ? partes.reverse().join("/") : String(valor);
+  }
+
+  function textoSeguro(tag, texto, classe) {
+    const el = document.createElement(tag);
+    if (classe) el.className = classe;
+    el.textContent = texto == null || texto === "" ? "Não informado" : String(texto);
+    return el;
+  }
+
+  async function carregarDenuncias() {
+    const corpo = $("linhas-denuncias");
+    corpo.replaceChildren();
+    mensagem($("msg-denuncias"), "Carregando denúncias...");
+    denuncias = await api("GET", "/denuncias");
+    $("vazio-denuncias").hidden = denuncias.length > 0;
+    denuncias.forEach((d) => {
+      const tr = document.createElement("tr");
+      const codigo = "AMP-" + String(d.id).padStart(5, "0");
+      const status = document.createElement("span");
+      status.className = "selo selo-status";
+      status.textContent = STATUS_LABEL[d.status] || d.status;
+      const tdStatus = document.createElement("td");
+      tdStatus.append(status);
+      const acoes = document.createElement("td");
+      acoes.className = "botoes";
+      acoes.append(botao("Visualizar", "botao-claro", () => visualizarDenuncia(d.id)));
+      tr.append(
+        celula(codigo),
+        celula(dataBR(d.criada_em)),
+        celula(dataBR(d.data_ocorrencia)),
+        celula(d.local),
+        tdStatus,
+        acoes
+      );
+      corpo.append(tr);
+    });
+    mensagem($("msg-denuncias"), denuncias.length + " denúncia(s) encontrada(s).");
+  }
+
+  function campoDetalhe(rotulo, valor) {
+    const bloco = document.createElement("div");
+    bloco.className = "detalhe-campo";
+    bloco.append(textoSeguro("strong", rotulo), textoSeguro("p", valor));
+    return bloco;
+  }
+
+  function visualizarDenuncia(id) {
+    const d = denuncias.find((item) => String(item.id) === String(id));
+    if (!d) return;
+    denunciaSelecionada = d;
+    const conteudo = $("conteudo-detalhe");
+    conteudo.replaceChildren();
+    const codigo = "AMP-" + String(d.id).padStart(5, "0");
+    [
+      ["Código", codigo],
+      ["Data de recebimento", dataBR(d.criada_em)],
+      ["Última atualização", dataBR(d.atualizada_em)],
+      ["Data da ocorrência", dataBR(d.data_ocorrencia)],
+      ["Local", d.local],
+      ["Tipo de serviço", d.servico],
+      ["Momento do atendimento", d.momento],
+      ["Tipos de violência informados", (d.tipos || []).join(", ")],
+      ["Descrição do relato", d.descricao],
+    ].forEach(([label, value]) => conteudo.append(campoDetalhe(label, value)));
+
+    const anexos = document.createElement("div");
+    anexos.className = "detalhe-campo";
+    anexos.append(textoSeguro("strong", "Evidências anexadas"));
+    const lista = document.createElement("ul");
+    (d.evidencias || []).forEach((e, indice) => {
+      const li = document.createElement("li");
+      const link = document.createElement("button");
+      link.type = "button";
+      link.className = "link-evidencia";
+      link.textContent = "Baixar anexo " + (indice + 1) + " (" + e.mime + ", " + Math.ceil(e.bytes / 1024) + " KB)";
+      link.addEventListener("click", () => baixarEvidencia(e.id));
+      li.append(link);
+      lista.append(li);
+    });
+    if (!(d.evidencias || []).length) lista.append(textoSeguro("li", "Nenhum arquivo anexado."));
+    anexos.append(lista);
+    conteudo.append(anexos);
+    $("status-denuncia").value = d.status;
+    mensagem($("msg-status"), "");
+    $("detalhe-denuncia").hidden = false;
+    $("detalhe-denuncia").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  async function baixarEvidencia(id) {
+    try {
+      const resp = await fetch("/api/admin/evidencias/" + id, {
+        headers: { Authorization: "Bearer " + token }
+      });
+      if (!resp.ok) {
+        const erro = await resp.json().catch(() => ({}));
+        throw new Error(erro.erro || "Não foi possível baixar o arquivo.");
+      }
+      const blob = await resp.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "evidencia-" + id;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      mensagem($("msg-status"), e.message, true);
+    }
+  }
+
+  $("btn-atualizar-denuncias").addEventListener("click", async () => {
+    try { await carregarDenuncias(); }
+    catch (e) {
+      if (e.status === 401) return $("btn-sair").click();
+      mensagem($("msg-denuncias"), e.message, true);
+    }
+  });
+
+  $("btn-fechar-detalhe").addEventListener("click", () => {
+    $("detalhe-denuncia").hidden = true;
+    denunciaSelecionada = null;
+  });
+
+  $("btn-salvar-status").addEventListener("click", async () => {
+    if (!denunciaSelecionada) return;
+    const btn = $("btn-salvar-status");
+    btn.disabled = true;
+    try {
+      await api("PATCH", "/denuncias/" + denunciaSelecionada.id, {
+        status: $("status-denuncia").value
+      });
+      mensagem($("msg-status"), "Status atualizado com sucesso.");
+      await carregarDenuncias();
+      denunciaSelecionada = denuncias.find((d) => String(d.id) === String(denunciaSelecionada.id)) || null;
+    } catch (e) {
+      if (e.status === 401) return $("btn-sair").click();
+      mensagem($("msg-status"), e.message, true);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
   // ---------- formulário
   const form = $("form-dado");
 
