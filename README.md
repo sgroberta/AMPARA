@@ -1,6 +1,6 @@
 # AMPARA
 
-AMPARA é um software de denúncias para apoio a vítimas de violência obstétrica, sendo desenvolvido no IFRS Campus Rio Grande durante o ano de 2026.
+AMPARA é um software de denúncias para apoio a vítimas de violência obstétrica desenvolvido no IFRS Campus Rio Grande durante o ano de 2026.
 
 **Stack:** front end estático (HTML/CSS/JS, pasta `public/`) + back end **NestJS** + banco **PostgreSQL**, pronto para a **Vercel**.
 
@@ -9,16 +9,6 @@ public/   site (index, informativo, estatistica, denuncia) + painel do Admin (ad
 src/      API NestJS (denúncias, estatísticas, administração)
 test/     testes de ponta a ponta (Jest + Supertest, usam um PostgreSQL de verdade)
 ```
-
-## Publicar na Vercel
-
-1. Suba o repositório no GitHub e importe-o em **vercel.com/new**. A Vercel reconhece o NestJS sozinha (entrada `src/main.ts`, build `npm run build`) e serve a pasta `public/` pela CDN.
-2. Crie o banco: no projeto, **Storage → Create Database → Neon** (Marketplace). A Vercel cadastra `DATABASE_URL` automaticamente. Use a conexão *pooled* (a que a integração entrega).
-3. Em **Settings → Environment Variables**, adicione:
-   - `ADMIN_TOKEN` – token do Admin (gere com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`)
-   - `RATE_LIMIT_SECRET` – outro valor aleatório, para o limite de envios
-4. **Deploy.** As tabelas são criadas sozinhas no primeiro acesso (não há migração manual).
-5. Em **Settings → Functions → Region**, escolha a região mais próxima do banco (ex.: São Paulo, se o banco estiver em `sa-east-1`).
 
 O painel do Admin fica em **`/admin.html`** (abas **Denúncias** e **Estatísticas**).
 
@@ -55,8 +45,6 @@ No painel `/admin.html` (entre com o `ADMIN_TOKEN`):
 - enquanto nada estiver publicado, a página continua mostrando o gráfico e os destaques de exemplo;
 - ao publicar itens de **gráfico**, a página mostra barras com rótulo, valor e fonte; ao publicar **destaques**, eles substituem os três de exemplo.
 
-A resposta pública `GET /api/estatisticas` mantém o formato que o `estatistica.js` já lê (`total`, `por_tipo`, agora com `unidade`, `ano` e `fonte` em cada item) e acrescenta `destaques`, `fontes` e `atualizado_em`. É cacheada na CDN por 60 s; uma alteração do Admin aparece em até 1 minuto.
-
 ## API
 
 | Método | Rota | Descrição |
@@ -85,4 +73,3 @@ Funções da Vercel aceitam no máximo **4,5 MB por requisição** e não têm d
 - Não há log de acesso, cookies nem armazenamento de IP; a data de criação é gravada sem hora; o nome original dos arquivos é descartado.
 - O limite de envios (10 por hora) e de consultas (30 a cada 15 min) é feito no PostgreSQL, porque em ambiente serverless não há memória compartilhada. Só um **HMAC do IP** (com `RATE_LIMIT_SECRET`) é gravado, por janela de tempo, e apagado em seguida.
 - O token do Admin é comparado em tempo constante, e as rotas `/api/admin` também têm limite de requisições.
-- Faça backup do banco (o Neon mantém histórico; confira o plano contratado).
