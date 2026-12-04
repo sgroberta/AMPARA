@@ -120,6 +120,13 @@ export class DenunciasService {
     return { ok: true };
   }
 
+  /** Exclui a denúncia, seus tipos e seus anexos (ON DELETE CASCADE). */
+  async remover(id: number) {
+    const r = await this.db.query('DELETE FROM denuncias WHERE id = $1', [id]);
+    if (!r.rowCount) throw new NotFoundException('Denúncia não encontrada.');
+    return { ok: true };
+  }
+
   async evidencia(id: number) {
     const r = await this.db.query<{ mime: string; conteudo: Buffer }>('SELECT mime, conteudo FROM evidencias WHERE id = $1', [id]);
     if (!r.rowCount) throw new NotFoundException('Arquivo não encontrado.');

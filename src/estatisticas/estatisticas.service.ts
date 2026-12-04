@@ -43,7 +43,7 @@ export class EstatisticasService {
 
     return {
       total: grafico.length,
-      por_tipo: grafico.map((e) => ({ nome: e.rotulo, total: e.valor })),
+      por_tipo: grafico.map((e) => ({ nome: e.rotulo, total: e.valor, unidade: e.unidade, ano: e.ano, fonte: e.fonte })),
       destaques: destaques.map((e) => ({ rotulo: e.rotulo, valor: e.valor, unidade: e.unidade, ano: e.ano, fonte: e.fonte })),
       fontes: [...new Set(r.rows.map((e) => e.fonte))],
       atualizado_em: atualizacoes.length ? new Date(Math.max(...atualizacoes)).toISOString() : null,

@@ -51,6 +51,14 @@
   margin-top: 1.2rem;
 }
 
+.chart-fonte {
+  margin-top: 1rem;
+  text-align: center;
+  font-size: .8rem;
+  line-height: 1.45;
+  color: #5a5167;
+}
+
 /* ---------- Destaques ---------- */
 .highlights {
   display: flex;
@@ -69,6 +77,15 @@
 }
 
 .highlights strong { font-weight: 700; }
+
+.highlights .destaque-fonte {
+  display: block;
+  margin-top: .3rem;
+  font-size: .8rem;
+  font-weight: 400;
+  line-height: 1.45;
+  color: #5a5167;
+}
 
 .highlight-last { max-width: 14rem; margin-top: 1.5rem; }
 

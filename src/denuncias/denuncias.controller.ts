@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Inject, Param, Patch, Post, Req, StreamableFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Inject, Param, Patch, Post, Req, StreamableFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import type { Request } from 'express';
 import { AdminGuard } from '../common/admin.guard';
 import { idDaRota } from '../common/id';
@@ -59,6 +59,11 @@ export class AdminDenunciasController {
   @Patch('denuncias/:id')
   atualizarStatus(@Param('id') id: string, @Body() dto: AtualizarStatusDto) {
     return this.denuncias.atualizarStatus(idDaRota(id, 'Denúncia não encontrada.'), dto.status);
+  }
+
+  @Delete('denuncias/:id')
+  remover(@Param('id') id: string) {
+    return this.denuncias.remover(idDaRota(id, 'Denúncia não encontrada.'));
   }
 
   @Get('evidencias/:id')

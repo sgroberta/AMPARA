@@ -185,6 +185,18 @@ describe('AMPARA (NestJS + PostgreSQL)', () => {
     });
   });
 
+  describe('administração: exclusão', () => {
+    it('exclui a denúncia junto com os anexos e exige token', async () => {
+      await http.post('/api/denuncias').field('local', 'UBS').field('tipos', 'Outro').attach('arquivos', PNG, { filename: 'a.png', contentType: 'image/png' });
+      const [d] = (await http.get('/api/admin/denuncias').set(admin)).body;
+      expect((await http.delete(`/api/admin/denuncias/${d.id}`)).status).toBe(401);
+      expect((await http.delete(`/api/admin/denuncias/${d.id}`).set(admin)).status).toBe(200);
+      expect((await http.delete(`/api/admin/denuncias/${d.id}`).set(admin)).status).toBe(404);
+      expect((await db.query('SELECT 1 FROM evidencias')).rowCount).toBe(0);
+      expect((await db.query('SELECT 1 FROM denuncia_tipos')).rowCount).toBe(0);
+    });
+  });
+
   describe('estatísticas (curadoria pelo Admin)', () => {
     const grafico = (extra = {}) => ({
       tipo: 'grafico',
@@ -225,7 +237,7 @@ describe('AMPARA (NestJS + PostgreSQL)', () => {
 
       let pub = (await http.get('/api/estatisticas')).body;
       expect(pub.total).toBe(1);
-      expect(pub.por_tipo).toEqual([{ nome: 'Falta de informação', total: 61.5 }]);
+      expect(pub.por_tipo).toEqual([{ nome: 'Falta de informação', total: 61.5, unidade: '', ano: null, fonte: 'Pesquisa X, 2024' }]);
       expect(pub.destaques).toHaveLength(1);
       expect(pub.destaques[0]).toMatchObject({ valor: 25, unidade: '%', ano: 2024 });
       expect(pub.fontes).toEqual(expect.arrayContaining(['Pesquisa X, 2024', 'Fundação Y']));

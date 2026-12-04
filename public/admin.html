@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Ampara – Curadoria de estatísticas</title>
+  <title>Ampara – Painel do Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -16,10 +16,10 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="logo" href="index.html" aria-label="Ampara – página inicial">
-        <img src="logo.svg" alt="Logo" class="logo-icon">
+        <img src="images/logo.png" alt="Logo" class="logo-icon">
         <span class="logo-text">AMPARA</span>
       </a>
-      <p class="admin-titulo">Curadoria de estatísticas</p>
+      <p class="admin-titulo">Painel do Admin</p>
       <a class="admin-ver" href="estatistica.html" target="_blank" rel="noopener">Ver página pública</a>
     </div>
   </header>
@@ -41,6 +41,94 @@
 
     <!-- ===== Curadoria ===== -->
     <div id="area" hidden>
+
+      <div class="abas" role="tablist" aria-label="Seções do painel">
+        <button type="button" role="tab" id="aba-denuncias" class="aba" aria-selected="true" aria-controls="painel-denuncias">Denúncias <span id="aba-contagem" class="aba-contagem"></span></button>
+        <button type="button" role="tab" id="aba-estatisticas" class="aba" aria-selected="false" aria-controls="painel-estatisticas" tabindex="-1">Estatísticas</button>
+        <button type="button" id="btn-sair" class="botao botao-claro botao-mini aba-sair">Sair</button>
+      </div>
+
+      <!-- ===== Denúncias ===== -->
+      <div id="painel-denuncias" role="tabpanel" aria-labelledby="aba-denuncias">
+        <div id="resumo" class="resumo" role="group" aria-label="Filtrar por situação"></div>
+
+        <div class="denuncias-grade">
+          <section class="painel" aria-labelledby="t-denuncias">
+            <div class="lista-topo">
+              <h2 id="t-denuncias">Denúncias recebidas</h2>
+              <button type="button" id="btn-atualizar" class="botao botao-claro botao-mini">Atualizar</button>
+            </div>
+            <div class="filtros">
+              <div class="campo">
+                <label for="busca">Buscar</label>
+                <input id="busca" type="search" class="controle" placeholder="Local, tipo ou trecho do relato" autocomplete="off">
+              </div>
+              <div class="campo">
+                <label for="filtro-status">Situação</label>
+                <select id="filtro-status" class="controle">
+                  <option value="">Todas</option>
+                </select>
+              </div>
+            </div>
+            <p id="msg-denuncias" class="msg" role="status"></p>
+            <div class="tabela-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Nº</th>
+                    <th scope="col">Recebida</th>
+                    <th scope="col">Situação</th>
+                    <th scope="col">Local</th>
+                    <th scope="col">Tipos</th>
+                    <th scope="col"><span class="sr-only">Abrir</span></th>
+                  </tr>
+                </thead>
+                <tbody id="linhas-denuncias"></tbody>
+              </table>
+            </div>
+            <p id="vazio-denuncias" class="ajuda" hidden></p>
+          </section>
+
+          <section id="detalhe" class="painel detalhe" aria-labelledby="t-detalhe" aria-live="polite">
+            <h2 id="t-detalhe">Detalhes da denúncia</h2>
+            <p id="detalhe-vazio" class="ajuda">Selecione uma denúncia na lista para ver os dados informados, os anexos e atualizar a situação.</p>
+            <div id="detalhe-corpo" hidden>
+              <dl class="dados">
+                <dt>Recebida em</dt><dd id="d-criada"></dd>
+                <dt>Última atualização</dt><dd id="d-atualizada"></dd>
+                <dt>Data da ocorrência</dt><dd id="d-data"></dd>
+                <dt>Local</dt><dd id="d-local"></dd>
+                <dt>Tipo de serviço</dt><dd id="d-servico"></dd>
+                <dt>Momento do atendimento</dt><dd id="d-momento"></dd>
+                <dt>Tipos de violência</dt><dd id="d-tipos"></dd>
+              </dl>
+
+              <h3>Relato</h3>
+              <p id="d-descricao" class="relato"></p>
+
+              <h3>Anexos</h3>
+              <ul id="d-anexos" class="anexos"></ul>
+
+              <h3>Situação</h3>
+              <div class="status-linha">
+                <label for="d-status" class="sr-only">Nova situação</label>
+                <select id="d-status" class="controle"></select>
+                <button type="button" id="btn-status" class="botao">Salvar situação</button>
+              </div>
+              <p class="ajuda">A pessoa que fez a denúncia vê a situação ao consultar o protocolo.</p>
+              <p id="msg-detalhe" class="msg" role="alert"></p>
+
+              <div class="acoes acoes-detalhe">
+                <button type="button" id="btn-fechar" class="botao botao-claro">Fechar</button>
+                <button type="button" id="btn-excluir-denuncia" class="botao botao-perigo">Excluir denúncia</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ===== Estatísticas (curadoria) ===== -->
+      <div id="painel-estatisticas" role="tabpanel" aria-labelledby="aba-estatisticas" hidden>
       <div class="admin-grade">
 
         <section class="painel" aria-labelledby="t-form">
@@ -103,7 +191,6 @@
         <section class="painel" aria-labelledby="t-lista">
           <div class="lista-topo">
             <h2 id="t-lista">Dados cadastrados</h2>
-            <button type="button" id="btn-sair" class="botao botao-claro">Sair</button>
           </div>
           <p id="msg-lista" class="msg" role="status"></p>
           <div class="tabela-wrap">
@@ -124,6 +211,7 @@
           <p id="vazio" class="ajuda" hidden>Nenhum dado cadastrado ainda. Enquanto nada estiver publicado, a página mostra o gráfico de exemplo.</p>
         </section>
 
+      </div>
       </div>
     </div>
 
