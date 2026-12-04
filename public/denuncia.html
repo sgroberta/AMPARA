@@ -16,7 +16,8 @@
   <!-- ========== CABEÇALHO ========== -->
   <header class="site-header">
     <div class="header-inner">
-      <img src="images/logo.png" alt="Logo" class="logo-icon">
+      <a class="logo" href="index.html" aria-label="Ampara – página inicial">
+        <img src="images/logo.png" alt="Logo" class="logo-icon">
         <span class="logo-text">AMPARA</span>
       </a>
 
@@ -98,6 +99,19 @@
                 <option>Privado</option>
                 <option>Convênio / plano de saúde</option>
               </select>
+            </div>
+
+            <div class="field">
+              <label for="cor-raca">Como você se autodeclara? (cor ou raça)</label>
+              <select id="cor-raca" name="cor_raca" class="control control-pill" aria-describedby="cor-raca-ajuda">
+                <option value="">Prefiro não informar</option>
+                <option>Preta</option>
+                <option>Parda</option>
+                <option>Indígena</option>
+                <option>Branca</option>
+                <option>Amarela</option>
+              </select>
+              <p id="cor-raca-ajuda" class="hint">Opcional. Categorias do IBGE.</p>
             </div>
 
             <div class="field">

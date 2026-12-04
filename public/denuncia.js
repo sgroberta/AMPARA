@@ -75,6 +75,7 @@
     linha("O que foi vivenciado", tipos);
     linha("Tipo de serviço", dados.get("servico"));
     linha("Momento do atendimento", dados.get("momento"));
+    linha("Cor/raça (autodeclarada)", dados.get("cor_raca"));
     linha("Evidências anexadas", arquivos);
   }
 

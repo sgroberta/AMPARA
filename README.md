@@ -61,7 +61,7 @@ A resposta pública `GET /api/estatisticas` mantém o formato que o `estatistica
 
 | Método | Rota | Descrição |
 |---|---|---|
-| POST | `/api/denuncias` | Cria denúncia (`multipart/form-data`: `descricao`, `local`, `data`, `servico`, `momento`, `tipos[]`, `arquivos[]`). Devolve o **protocolo** único, ex.: `AMPA-7K3M-QX9D-H2TB-WN4R` |
+| POST | `/api/denuncias` | Cria denúncia (`multipart/form-data`: `descricao`, `local`, `data`, `servico`, `momento`, `cor_raca` (Preta, Parda, Indígena, Branca ou Amarela; opcional), `tipos[]`, `arquivos[]`). Devolve o **protocolo** único, ex.: `AMPA-7K3M-QX9D-H2TB-WN4R` |
 | GET | `/api/denuncias/:protocolo` | Consulta o status (`recebida`, `em_analise`, `encaminhada`, `concluida`) |
 | GET | `/api/estatisticas` | Dados publicados da página Estatística |
 | GET | `/api/admin/estatisticas` | Lista todos os dados (inclusive rascunhos) |

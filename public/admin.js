@@ -314,6 +314,7 @@
     $("d-local").textContent = d.local || "Não informado";
     $("d-servico").textContent = d.servico || "Não informado";
     $("d-momento").textContent = d.momento || "Não informado";
+    $("d-cor").textContent = d.cor_raca || "Não informado";
     $("d-tipos").textContent = (d.tipos || []).length ? d.tipos.join(", ") : "Não informado";
     $("d-descricao").textContent = d.descricao || "Nenhum relato escrito.";
     $("d-status").value = d.status;

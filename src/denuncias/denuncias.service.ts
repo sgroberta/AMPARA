@@ -1,5 +1,5 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { limiteTotalBytes, MOMENTOS, SERVICOS, StatusDenuncia, TIPOS } from '../config/constantes';
+import { CORES_RACAS, limiteTotalBytes, MOMENTOS, SERVICOS, StatusDenuncia, TIPOS } from '../config/constantes';
 import { DatabaseService } from '../database/database.service';
 import { ArquivoEnviado, conteudoConfere } from './arquivos';
 import { formatarChave, gerarChave, hashChave, normalizarChave } from './chave';
@@ -24,6 +24,7 @@ export class DenunciasService {
     const data = texto(corpo.data, 10);
     const servico = texto(corpo.servico, 60);
     const momento = texto(corpo.momento, 60);
+    const corRaca = texto(corpo.cor_raca, 20);
     const tipos = [...new Set([].concat((corpo.tipos as any) ?? []).map((t) => texto(t, 80)).filter(Boolean))];
 
     if (data) {
@@ -32,6 +33,7 @@ export class DenunciasService {
     }
     if (servico && !(SERVICOS as readonly string[]).includes(servico)) throw new BadRequestException('Tipo de serviço inválido.');
     if (momento && !(MOMENTOS as readonly string[]).includes(momento)) throw new BadRequestException('Momento do atendimento inválido.');
+    if (corRaca && !(CORES_RACAS as readonly string[]).includes(corRaca)) throw new BadRequestException('Cor/raça inválida.');
     if (tipos.some((t) => !(TIPOS as readonly string[]).includes(t))) throw new BadRequestException('Tipo de violência inválido.');
 
     if (arquivos.some((f) => !conteudoConfere(f.buffer, f.mimetype))) {
@@ -53,11 +55,11 @@ export class DenunciasService {
       for (let tentativa = 0; tentativa < 5; tentativa++) {
         const candidata = gerarChave();
         const r = await c.query<{ id: number }>(
-          `INSERT INTO denuncias (key_hash, criada_em, atualizada_em, descricao, "local", data_ocorrencia, servico, momento)
-           VALUES ($1, $2, $2, $3, $4, $5, $6, $7)
+          `INSERT INTO denuncias (key_hash, criada_em, atualizada_em, descricao, "local", data_ocorrencia, servico, momento, cor_raca)
+           VALUES ($1, $2, $2, $3, $4, $5, $6, $7, $8)
            ON CONFLICT (key_hash) DO NOTHING
            RETURNING id`,
-          [hashChave(candidata), hoje, descricao || null, local || null, data || null, servico || null, momento || null],
+          [hashChave(candidata), hoje, descricao || null, local || null, data || null, servico || null, momento || null, corRaca || null],
         );
         if (!r.rowCount) continue;
 
@@ -103,7 +105,7 @@ export class DenunciasService {
   async listarAdmin() {
     const r = await this.db.query(
       `SELECT d.id, d.criada_em, d.atualizada_em, d.status, d.descricao, d."local" AS local,
-              d.data_ocorrencia, d.servico, d.momento,
+              d.data_ocorrencia, d.servico, d.momento, d.cor_raca,
               COALESCE((SELECT array_agg(t.tipo ORDER BY t.tipo) FROM denuncia_tipos t WHERE t.denuncia_id = d.id), '{}') AS tipos,
               COALESCE((SELECT json_agg(json_build_object('id', e.id, 'mime', e.mime, 'bytes', e.bytes) ORDER BY e.id)
                         FROM evidencias e WHERE e.denuncia_id = d.id), '[]'::json) AS evidencias

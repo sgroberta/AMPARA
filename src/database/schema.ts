@@ -17,6 +17,9 @@ CREATE TABLE IF NOT EXISTS denuncias (
   momento         TEXT
 );
 
+-- Cor/raça autodeclarada (opcional). ALTER idempotente para bancos já existentes.
+ALTER TABLE denuncias ADD COLUMN IF NOT EXISTS cor_raca TEXT;
+
 CREATE TABLE IF NOT EXISTS denuncia_tipos (
   denuncia_id BIGINT NOT NULL REFERENCES denuncias(id) ON DELETE CASCADE,
   tipo        TEXT NOT NULL

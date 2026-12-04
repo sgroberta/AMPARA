@@ -62,6 +62,7 @@ describe('AMPARA (NestJS + PostgreSQL)', () => {
         .field('data', '2026-01-10')
         .field('servico', 'Público (SUS)')
         .field('momento', 'Parto')
+        .field('cor_raca', 'Parda')
         .field('tipos', 'Falta de informação')
         .field('tipos', 'Negativa de acompanhante')
         .attach('arquivos', PNG, { filename: 'meu-nome-real.png', contentType: 'image/png' });
@@ -82,6 +83,8 @@ describe('AMPARA (NestJS + PostgreSQL)', () => {
       expect(JSON.stringify(ev.rows[0])).not.toContain('meu-nome-real');
       expect(Buffer.compare(ev.rows[0].conteudo, PNG)).toBe(0);
 
+      expect((await db.query('SELECT cor_raca FROM denuncias ORDER BY id LIMIT 1')).rows[0].cor_raca).toBe('Parda');
+
       // consulta (aceita minúsculas e sem hífen)
       const c = await http.get('/api/denuncias/' + r.body.protocolo.toLowerCase().replace(/-/g, ''));
       expect(c.status).toBe(200);
@@ -95,6 +98,7 @@ describe('AMPARA (NestJS + PostgreSQL)', () => {
       expect((await http.post('/api/denuncias').field('data', '2026-02-31')).status).toBe(400);
       expect((await http.post('/api/denuncias').field('tipos', 'inventado')).status).toBe(400);
       expect((await http.post('/api/denuncias').field('servico', 'inventado')).status).toBe(400);
+      expect((await http.post('/api/denuncias').field('cor_raca', 'inventada')).status).toBe(400);
 
       const falso = await http
         .post('/api/denuncias')
@@ -160,6 +164,7 @@ describe('AMPARA (NestJS + PostgreSQL)', () => {
       expect(lista.body[0]).not.toHaveProperty('key_hash');
       expect(lista.body[0].tipos).toEqual(['Outro']);
       expect(lista.body[0].local).toBe('Hospital X');
+      expect(lista.body[0].cor_raca).toBeNull();
       expect(lista.body[0].evidencias).toHaveLength(1);
 
       const ruim = await http.patch(`/api/admin/denuncias/${lista.body[0].id}`).set(admin).send({ status: 'xyz' });

@@ -11,6 +11,9 @@ export const SERVICOS = ['Público (SUS)', 'Privado', 'Convênio / plano de saú
 
 export const MOMENTOS = ['Pré-natal', 'Parto', 'Pós-parto', 'Aborto / perda gestacional'] as const;
 
+/** Categorias de cor/raça do IBGE; o campo é de autodeclaração e opcional. */
+export const CORES_RACAS = ['Preta', 'Parda', 'Indígena', 'Branca', 'Amarela'] as const;
+
 export const STATUS = ['recebida', 'em_analise', 'encaminhada', 'concluida'] as const;
 export type StatusDenuncia = (typeof STATUS)[number];
 
